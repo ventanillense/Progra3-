@@ -1,0 +1,99 @@
+Monitores y Semáforos
+
+a) Explicación
+
+Monitores
+
+Un monitor es una abstracción de sincronización que garantiza exclusión mutua automáticamente.
+
+Solo un hilo puede ejecutar un método sincronizado del monitor a la vez.
+
+Incluye mecanismos como wait() y notify().
+
+Normalmente se usa para manejar recursos únicos (impresoras, archivos, sockets).
+
+
+Semáforos
+
+Un semáforo es un contador que controla cuántos hilos pueden acceder a un recurso.
+
+Puede permitir más de un permiso, por ejemplo un pool de conexiones.
+
+Debe manipularse manualmente (acquire() y release()).
+
+
+Diferencias clave
+
+Monitores	Semáforos
+
+Exclusión mutua automática	No automática
+Maneja espera/notificación internamente	Hilos bloquean usando acquire()
+Siempre permite 1 hilo	Puede permitir N hilos
+Ideal para recursos únicos	Ideal para recursos múltiples
+
+b) Código
+
+Ejemplo de Monitor (Java – sincronización con synchronized)
+
+public class ContadorMonitor {
+    private int valor = 0;
+
+    public synchronized void incrementar() {
+        valor++;
+    }
+
+    public synchronized int obtener() {
+        return valor;
+    }
+}
+
+Ejemplo con lock (C#)
+
+public class ContadorMonitor {
+    private int valor = 0;
+    private object locker = new object();
+
+    public void Incrementar() {
+        lock (locker) {
+            valor++;
+        }
+    }
+
+    public int Obtener() {
+        lock (locker) {
+            return valor;
+        }
+    }
+}
+
+
+Ejemplo de Semáforo (Java)
+
+Semaphore semaforo = new Semaphore(2); // permite 2 hilos
+
+public void acceder() {
+    try {
+        semaforo.acquire();
+        System.out.println("Accediendo al recurso...");
+        Thread.sleep(1000);
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    } finally {
+        semaforo.release();
+    }
+}
+
+Semáforo en C#
+
+SemaphoreSlim sem = new SemaphoreSlim(2);
+
+public async Task Acceder() {
+    await sem.WaitAsync();
+    try {
+        Console.WriteLine("Accediendo...");
+        await Task.Delay(1000);
+    }
+    finally {
+        sem.Release();
+    }
+}
